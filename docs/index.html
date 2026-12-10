@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Считайка — игры по математике</title>
+<meta name="claude:search" content="Стартовая страница детских игр по математике «Считайка»: выбор между футбольным турниром «Звёздный кубок» и красочной «Весёлой фермой». Обе игры учат счёту, сложению, вычитанию и умножению для детей 4–9 лет.">
+<meta name="description" content="Бесплатные обучающие игры по математике для детей 4–9 лет: футбольный турнир и весёлая ферма.">
+<meta name="theme-color" content="#6c5ce7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: игровая приставка для малышей — две большие яркие двери
+   IDEA: обложки двух игр, как картриджи на полке
+   PICTURE: два крупных окна-сцены: ночной стадион и радужная ферма
+   COLOUR+TYPE: фиолетовый фон, синий стадион, розово-зелёная ферма; жирный округлый шрифт
+   LAYOUT: заголовок сверху, две карточки рядом на планшете и друг под другом на телефоне */
+:root{--bg:#6c5ce7;--ink:#1b1340}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 15% 10%,#8f7ff5,var(--bg) 60%);color:#fff;font:800 17px/1.3 "Nunito","Trebuchet MS",Roboto,system-ui,sans-serif;padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+h1{margin:0;font-weight:900;font-size:clamp(40px,11vw,64px);line-height:1;text-shadow:0 5px 0 #3d2fa8}
+.top{text-align:center;display:grid;gap:6px;margin:8px 0 20px}
+.top p{margin:0;font-size:19px;opacity:.92}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:980px;margin:0 auto}
+@media(max-width:640px){.games{grid-template-columns:minmax(0,1fr)}}
+.g{display:grid;grid-template-rows:auto auto;text-decoration:none;color:var(--ink);background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.2);transition:transform .15s}
+.g:active{transform:translateY(5px);box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.g:focus-visible{outline:5px solid #ffd84a;outline-offset:3px}
+.scene{aspect-ratio:16/10;position:relative}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.info{padding:14px 18px 18px;display:grid;gap:6px}
+.info h2{margin:0;font-size:28px;font-weight:900;line-height:1.05}
+.info p{margin:0;font-size:16px;font-weight:700;color:#5a5480}
+.play{justify-self:start;margin-top:6px;padding:10px 26px;border-radius:18px;font-size:20px;font-weight:900;color:#fff}
+.g1 .play{background:#3b6fe0;box-shadow:0 5px 0 #2448a8}
+.g2 .play{background:#ff6fae;box-shadow:0 5px 0 #d94f90}
+.foot{text-align:center;margin-top:24px;font-size:15px;font-weight:700;opacity:.85;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Считайка</h1>
+  <p>Выбери игру и учись считать играя</p>
+</header>
+
+<main class="games">
+  <a class="g g1" href="football.html">
+    <div class="scene">
+      <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="320" height="200" fill="#0b1f4a"/>
+        <g fill="#fff8d6"><circle cx="30" cy="26" r="7"/><circle cx="50" cy="26" r="7"/><circle cx="270" cy="26" r="7"/><circle cx="290" cy="26" r="7"/></g>
+        <path d="M40 120h240l40 80H0z" fill="#2fa34f"/><path d="M70 120h30l-10 80H50zM130 120h30l-4 80h-30zM190 120h30l4 80h-30zM250 120h30l20 80h-30z" fill="#27914a"/>
+        <path d="M120 120h80l6 22h-92z" fill="none" stroke="#fff" stroke-width="3"/><rect x="132" y="96" width="56" height="26" fill="none" stroke="#fff" stroke-width="4"/><path d="M132 100h56M140 96v26M150 96v26M160 96v26M170 96v26M180 96v26" stroke="#fff" stroke-width="1" opacity=".6"/>
+        <g transform="translate(60,70)"><rect x="-14" y="38" width="10" height="26" fill="#fff"/><rect x="4" y="38" width="10" height="26" fill="#fff"/><path d="M-16 64h14v6h-16zM4 64h14l2 6H4z" fill="#111"/><path d="M-20 10q20-10 40 0l-2 30h-36z" fill="#3b6fe0"/><text x="0" y="32" text-anchor="middle" font-family="Nunito,Roboto,sans-serif" font-weight="900" font-size="14" fill="#fff">10</text><path d="M-18 14l-14-18M18 14l14-18" stroke="#f2c9a0" stroke-width="7" stroke-linecap="round"/><circle cy="-8" r="16" fill="#f2c9a0"/><path d="M-17-10c0-18 34-18 34 0-6-6-12-7-17-4-6-3-12-2-17 4z" fill="#5a3a1e"/><circle cx="-6" cy="-6" r="2.4" fill="#2b1b10"/><circle cx="6" cy="-6" r="2.4" fill="#2b1b10"/><path d="M-7 2q7 8 14 0z" fill="#c0392b"/></g>
+        <g transform="translate(236,142)"><circle r="16" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0-7l7 5-3 8h-8l-3-8z" fill="#111"/></g>
+        <g transform="translate(262,80)"><path d="M-14-20h28v16c0 12-7 20-14 20s-14-8-14-20z" fill="#ffc93c"/><path d="M-14-16h-10c0 10 6 14 12 15M14-16h10c0 10-6 14-12 15" fill="none" stroke="#ffc93c" stroke-width="4"/><rect x="-5" y="16" width="10" height="8" fill="#ffc93c"/><rect x="-14" y="24" width="28" height="9" rx="2" fill="#7a4a26"/></g>
+      </svg>
+    </div>
+    <div class="info">
+      <h2>Звёздный кубок</h2>
+      <p>Футбольный турнир: группа, плей-офф, пенальти и финал. Решай задачки — забивай голы!</p>
+      <span class="play">Играть</span>
+    </div>
+  </a>
+
+  <a class="g g2" href="farm.html">
+    <div class="scene">
+      <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="320" height="200" fill="#bfe6ff"/>
+        <g fill="none" stroke-width="10"><path d="M40 160A120 120 0 0 1 280 160" stroke="#ff6b6b"/><path d="M50 160A110 110 0 0 1 270 160" stroke="#ffb26b"/><path d="M60 160A100 100 0 0 1 260 160" stroke="#ffe066"/><path d="M70 160A90 90 0 0 1 250 160" stroke="#7cd67c"/><path d="M80 160A80 80 0 0 1 240 160" stroke="#6ec1ff"/><path d="M90 160A70 70 0 0 1 230 160" stroke="#a78bfa"/></g>
+        <circle cx="286" cy="34" r="20" fill="#ffd84a"/>
+        <path d="M0 140c80-30 160-20 220 0s80 10 100-6V200H0z" fill="#7cc04b"/>
+        <rect x="200" y="150" width="96" height="36" rx="10" fill="#8a5a34"/><g transform="translate(222,148)"><path d="M0-22c-3 4-7 6-9 3 2 5 6 6 9 4 3 2 7 0 9-4-2 3-6 1-9-3z" fill="#3f9e2c"/><path d="M-7-14h14c0 10-4 20-7 26-3-6-7-16-7-26z" fill="#f2862e"/></g><g transform="translate(262,148)"><path d="M0-22c-3 4-7 6-9 3 2 5 6 6 9 4 3 2 7 0 9-4-2 3-6 1-9-3z" fill="#3f9e2c"/><path d="M-7-14h14c0 10-4 20-7 26-3-6-7-16-7-26z" fill="#f2862e"/></g>
+        <g transform="translate(70,92)"><rect x="-12" y="42" width="9" height="22" rx="3" fill="#5a3a1e"/><rect x="3" y="42" width="9" height="22" rx="3" fill="#5a3a1e"/><path d="M-18 16q18-8 36 0l3 30h-42z" fill="#fff4dc"/><path d="M-16 26h32l3 20h-38z" fill="#a78bfa"/><path d="M-16 18l-12-18M16 18l12-18" stroke="#f2c9a0" stroke-width="7" stroke-linecap="round"/><circle cx="-18" cy="-2" r="7" fill="#7a4a26"/><circle cx="18" cy="-2" r="7" fill="#7a4a26"/><circle cy="-4" r="16" fill="#f2c9a0"/><ellipse cy="-18" rx="22" ry="5" fill="#e8b93c"/><path d="M-12-18c0-12 24-12 24 0z" fill="#f2c94c"/><circle cx="-6" cy="-3" r="2.4" fill="#2b1b10"/><circle cx="6" cy="-3" r="2.4" fill="#2b1b10"/><path d="M-7 5q7 8 14 0z" fill="#c0392b"/></g>
+        <g transform="translate(150,140)"><g fill="#ff6fae"><circle cx="0" cy="-8" r="5"/><circle cx="8" cy="-2" r="5"/><circle cx="5" cy="7" r="5"/><circle cx="-5" cy="7" r="5"/><circle cx="-8" cy="-2" r="5"/></g><circle r="4" fill="#ffe066"/></g>
+        <g transform="translate(30,176)"><g fill="#fff"><circle cx="0" cy="-6" r="4"/><circle cx="6" cy="-1" r="4"/><circle cx="4" cy="6" r="4"/><circle cx="-4" cy="6" r="4"/><circle cx="-6" cy="-1" r="4"/></g><circle r="3" fill="#ffe066"/></g>
+      </svg>
+    </div>
+    <div class="info">
+      <h2>Весёлая ферма</h2>
+      <p>Сажай, поливай, пеки и продавай урожай вместе с ёжиком Тошей. Решай задачки — расти свою ферму!</p>
+      <span class="play">Играть</span>
+    </div>
+  </a>
+</main>
+
+<p class="foot">Для детей 4–9 лет · задания озвучены · без рекламы и покупок<br>Прогресс сохраняется на этом устройстве</p>
+<script>if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Считайка: Звёздный кубок</title>
+<meta name="claude:search" content="Детская футбольная игра-тренажёр по математике для детей 4–9 лет. Ребёнок собирает свою команду и проходит турнир: тренировки, групповой этап с турнирной таблицей, плей-офф, серию пенальти и финал за кубок. Решил задачку в атаке — гол, в защите — сейв. Озвучка заданий, три уровня сложности, раздел для родителей.">
+<meta name="theme-color" content="#0b1f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* VOICE: вечерний матч на большом стадионе — ярко, громко, просто
+   IDEA: табло стадиона, турнирная сетка и таблица группы из спортивной газеты
+   PICTURE: футбольное поле, где мяч летит в ворота после каждого ответа
+   COLOUR+TYPE: ночной синий, газон, белая разметка, золото кубка; жирный округлый шрифт
+   LAYOUT: экран телефона: табло сверху, поле, задачка, крупные кнопки ответов */
+:root{--night:#0b1f4a;--night2:#132c66;--grass:#2fa34f;--grass2:#27914a;--gold:#ffc93c;--cream:#f7f9ff;--ink:#0d1a33;--mute:#5d6b8a;--ok:#2fbf6a;--bad:#ef4b4b;--blue:#3b6fe0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:800 17px/1.3 "Nunito","Trebuchet MS",Roboto,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+h1,h2,h3{margin:0;font-weight:900;line-height:1.05;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:16px;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.btn{background:var(--gold);color:#2a1d00;font-weight:900;font-size:22px;padding:12px 30px;border-radius:20px;box-shadow:0 6px 0 #c79410}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c79410}
+.btn.g{background:var(--ok);color:#fff;box-shadow:0 6px 0 #1f8a4a}
+.ib{width:52px;height:52px;display:grid;place-items:center;background:var(--cream);border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.ib.off{opacity:.45}
+.pill{background:var(--cream);border-radius:999px;padding:6px 12px 6px 6px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--night2);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:2}
+.bar h2{font-size:22px;flex:1}
+.bar .pill{color:var(--ink)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#menu{background:radial-gradient(120% 60% at 50% 0%,#2a4fa8,var(--night) 70%);align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;color:#fff}
+#menu .lights{position:absolute;inset:0 0 auto;height:40%;pointer-events:none}
+#menu .pitch{position:absolute;left:0;right:0;bottom:0;height:34%;background:repeating-linear-gradient(90deg,var(--grass) 0 50px,var(--grass2) 50px 100px);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+#menu .ttl{position:relative}
+#menu .ttl h1{font-size:clamp(34px,10vw,54px);color:var(--gold);text-shadow:0 4px 0 #8a5a00}
+#menu .ttl small{display:block;font-size:17px;opacity:.9;margin-top:4px}
+#menu .hero{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;animation:bob 2.4s ease-in-out infinite}
+#menu .btn{position:relative;font-size:28px;padding:16px 56px}
+#menu .row{position:relative;display:flex;gap:12px}
+#menu .par{position:relative;background:rgba(255,255,255,.9);color:var(--mute);padding:8px 18px;border-radius:14px;font-size:16px}
+#menu .home{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:2}
+</style>
+<section id="menu" class="scr">
+  <svg class="lights" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff8d6" opacity=".9"><circle cx="40" cy="40" r="10"/><circle cx="66" cy="40" r="10"/><circle cx="92" cy="40" r="10"/><circle cx="308" cy="40" r="10"/><circle cx="334" cy="40" r="10"/><circle cx="360" cy="40" r="10"/></g><path d="M66 50L20 200M66 50L140 200M334 50L260 200M334 50L380 200" stroke="#fff8d6" stroke-width="2" opacity=".15"/></svg>
+  <div class="pitch"></div>
+  <a class="ib home" href="index.html" aria-label="Все игры" id="homeA"></a>
+  <div class="ttl"><h1>Звёздный кубок</h1><small>забивай голы, решая задачки</small></div>
+  <div class="hero" id="hero"></div>
+  <button class="btn" id="play" type="button">Играть</button>
+  <div class="row"><button class="ib" id="tVoice" type="button" aria-label="Голос"></button><button class="ib" id="tMusic" type="button" aria-label="Музыка"></button><button class="ib" id="tSfx" type="button" aria-label="Звуки"></button></div>
+  <button class="par" id="toParents" type="button">Для родителей</button>
+</section>
+
+<style>
+#cup{background:var(--night)}
+#cupsc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:repeating-linear-gradient(180deg,var(--grass) 0 64px,var(--grass2) 64px 128px)}
+#cupbox{position:relative;max-width:620px;margin:0 auto}
+#cupbox .road{position:absolute;left:0;top:0}
+.node{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#fff;border:6px solid #fff;display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.25);z-index:1}
+.node.done{background:var(--gold);border-color:#c79410}
+.node.cur{background:var(--blue);color:#fff;border-color:#fff;animation:pulse 1.3s ease-in-out infinite}
+.node.lock{background:#cfd6e4;border-color:#aab3c6;color:#7d879c}
+.node .lb{position:absolute;top:80px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.node .st{position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:17px;color:#ffe066;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.foot{padding:12px;background:var(--night2);display:flex;justify-content:center;box-shadow:0 -4px 0 rgba(0,0,0,.25)}
+</style>
+<section id="cup" class="scr hide">
+  <div class="bar"><button class="ib" id="cupBack" type="button" aria-label="Назад"></button><h2>Турнир</h2><button class="pill" id="tblBtn" type="button"></button><span class="pill" id="starsTotal"></span></div>
+  <div id="cupsc"><div id="cupbox"></div></div>
+  <div class="foot"><button class="btn g" id="cupPlay" type="button">Играть</button></div>
+</section>
+
+<style>
+#match{background:var(--night);color:#fff}
+.board{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;background:#06122e}
+.board .tm{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15px;overflow:hidden}
+.board .tm.r{justify-content:flex-end;text-align:right}
+.board .sc{font-size:clamp(30px,9vw,44px);color:var(--gold);text-align:center;line-height:1;padding:0 6px}
+.board .sc small{display:block;font-size:12px;color:#9fb3e6}
+#mbody{flex:1;overflow-y:auto;padding:10px 12px 16px;display:grid;gap:10px;align-content:start;max-width:640px;width:100%;margin:0 auto}
+.field{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:2/1;width:100%;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.field svg{position:absolute;inset:0;width:100%;height:100%}
+#ball{transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+.flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.flash b{font-size:clamp(34px,10vw,64px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45);opacity:0;transform:scale(.6);transition:.25s}
+.flash b.on{opacity:1;transform:scale(1)}
+.ph{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{border-radius:999px;padding:4px 14px;font-size:16px}
+.tag.a{background:var(--ok)}.tag.d{background:var(--blue)}.tag.p{background:var(--gold);color:#2a1d00}
+.ph .cnt{color:#9fb3e6;font-size:15px}
+.qcard{background:var(--cream);color:var(--ink);border-radius:22px;padding:12px;display:grid;gap:10px;text-align:center}
+.qh{display:flex;gap:10px;align-items:center;text-align:left;font-size:18px}
+.qh span{flex:1}
+</style>
+<section id="match" class="scr hide">
+  <div class="board" id="board"></div>
+  <div id="mbody">
+    <div class="field">
+      <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g id="stripes"></g>
+        <g fill="none" stroke="#fff" stroke-width="3" opacity=".85"><rect x="12" y="12" width="576" height="276"/><line x1="300" y1="12" x2="300" y2="288"/><circle cx="300" cy="150" r="40"/><rect x="12" y="80" width="70" height="140"/><rect x="518" y="80" width="70" height="140"/></g>
+        <rect x="0" y="112" width="12" height="76" fill="#fff" opacity=".9"/><rect x="588" y="112" width="12" height="76" fill="#fff" opacity=".9"/>
+        <g id="kL"></g><g id="kR"></g>
+        <ellipse id="shadow" cx="300" cy="164" rx="12" ry="4" fill="#000" opacity=".25"/>
+        <g id="ball" style="transform:translate(300px,150px)"><circle r="12" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M0-5.5l5.5 4-2 6.5h-7l-2-6.5z" fill="#111"/></g>
+      </svg>
+      <div class="flash"><b id="flash"></b></div>
+    </div>
+    <div class="ph"><span class="tag" id="tag"></span><span class="cnt" id="cnt"></span></div>
+    <div class="qcard" id="qcard"></div>
+  </div>
+</section>
+
+<style>
+#parents{background:var(--cream);overflow-y:auto}
+#parents .bar{color:#fff}
+#parents .in{max-width:640px;margin:0 auto;padding:14px;display:grid;gap:18px;width:100%}
+#parents h3{font-size:20px;margin-bottom:8px}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.age{background:#fff;border:4px solid #dde3f0;border-radius:18px;padding:12px 6px;text-align:center;display:grid;gap:4px;justify-items:center}
+.age b{font-size:24px}.age small{font-size:13px;color:var(--mute);line-height:1.25;font-weight:700}
+.age.on{border-color:var(--ok);background:#e6f8ec}
+.sw{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:8px;gap:10px}
+.tg{width:64px;height:36px;border-radius:18px;background:#cdd3e0;position:relative;min-height:0}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--ok)}.tg.on::after{left:32px}
+#parents p{margin:0 0 8px;font-weight:600;line-height:1.45;color:#34425f}
+.danger{background:#fde3df;color:#b23a2a;padding:10px 16px}
+.sbtn{background:var(--ok);color:#fff;padding:8px 16px;font-size:17px;box-shadow:0 4px 0 #1f8a4a;white-space:nowrap}
+</style>
+<section id="parents" class="scr hide">
+  <div class="bar"><button class="ib" id="parBack" type="button" aria-label="Назад"></button><h2>Для родителей</h2></div>
+  <div class="in" id="parIn"></div>
+</section>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,12,30,.65);display:grid;place-items:center;padding:12px;z-index:20}
+.card{position:relative;background:var(--cream);color:var(--ink);border-radius:26px;padding:16px;width:min(560px,100%);max-height:96%;overflow-y:auto;display:grid;gap:12px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card h2{font-size:24px}
+.cx{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0;border-radius:50%;background:#e6eaf5;font-size:24px}
+.vis{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px;min-height:60px}
+.grp{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%}
+.grp i{display:block;line-height:0}
+.grp i.x{position:relative;opacity:.4}
+.grp i.x::after{content:"";position:absolute;left:10%;right:10%;top:48%;height:5px;background:var(--bad);border-radius:3px;transform:rotate(-35deg)}
+.op{font-size:36px;color:var(--blue)}
+.big{font-size:clamp(38px,11vw,60px);font-weight:900;line-height:1.1}
+.big.sm{font-size:clamp(24px,7vw,32px)}
+.word{font-size:20px;line-height:1.35;margin:0;font-weight:800;text-align:left}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:420px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{background:#fff;border:4px solid #dde3f0;font-size:clamp(30px,9vw,42px);font-weight:900;min-height:78px;box-shadow:0 5px 0 #dde3f0;display:grid;place-items:center;padding:6px;color:var(--ink)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .35s}
+.opt.hint{animation:pulse 1s ease-in-out infinite;border-color:var(--gold)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.mas{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;text-align:left}
+.bub{background:#fff;border-radius:18px;padding:12px 14px;font-size:19px;line-height:1.35}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.vs .t{display:grid;justify-items:center;gap:4px;font-size:18px}
+.vs .x{font-size:30px;color:var(--mute)}
+.stars{font-size:54px;letter-spacing:6px;color:var(--gold);text-shadow:0 3px 0 #c79410}
+.stars span{color:#dde3f0;text-shadow:none}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th,.tbl td{padding:7px 4px;text-align:right;border-bottom:1px solid #dde3f0;white-space:nowrap}
+.tbl th{font-size:13px;color:var(--mute)}
+.tbl .t{text-align:left;white-space:normal}
+.tbl .t span{display:inline-flex;gap:6px;align-items:center}
+.tbl tr.me td{background:#fff4c4}
+.tbl tr.q td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.teams button{background:#fff;border:4px solid #dde3f0;border-radius:16px;display:grid;justify-items:center;padding:8px 4px;font-size:15px}
+.teams button.on{border-color:var(--ok);background:#e6f8ec}
+.heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hcs{display:flex;gap:12px;justify-content:center}.hc{width:50px;height:50px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #dde3f0}.hc.on{box-shadow:0 0 0 4px var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{background:#fff;font-size:28px;min-height:60px;border:3px solid #dde3f0}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:rgba(6,18,46,.94);color:#fff;padding:10px 18px;border-radius:16px;font-size:17px;z-index:30;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.cf{position:fixed;width:12px;height:12px;border-radius:3px;z-index:40;pointer-events:none;animation:cf .9s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+</style>
+<div id="ov" class="ov hide"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='schitayka_cup_v1',$=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pl=(n,f)=>{const m=n%10,h=n%100;return f[m==1&&h!=11?0:m>=2&&m<=4&&(h<10||h>=20)?1:2]};
+const W=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять'];
+
+/* ---------- рисунки ---------- */
+const B={
+ball:'<circle cx="30" cy="30" r="24" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M30 19l10 7-4 12H24l-4-12z" fill="#111"/><path d="M30 19V7M40 26l11-4M36 38l7 10M24 38l-7 10M20 26L9 22" stroke="#111" stroke-width="2.5"/>',
+boot:'<path d="M14 14h14v18c8 0 20 4 22 12 1 4-2 6-6 6H12c-3 0-4-2-4-5z" fill="#3b6fe0"/><path d="M8 44h42" stroke="#fff" stroke-width="3"/><g fill="#111"><circle cx="16" cy="51" r="3"/><circle cx="28" cy="51" r="3"/><circle cx="40" cy="51" r="3"/></g>',
+cone:'<path d="M30 6l14 44H16z" fill="#ff7a1a"/><path d="M24 26h12M21 38h18" stroke="#fff" stroke-width="5"/><rect x="10" y="48" width="40" height="7" rx="3" fill="#e2620c"/>',
+medal:'<path d="M18 4h10l6 18H24zM42 4H32l-6 18h10z" fill="#3b6fe0"/><circle cx="30" cy="38" r="16" fill="#ffc93c" stroke="#c79410" stroke-width="3"/><path d="M30 29l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff6c4"/>',
+whistle:'<circle cx="24" cy="36" r="14" fill="#c9d3e6" stroke="#6b7a99" stroke-width="3"/><rect x="30" y="20" width="24" height="12" rx="4" fill="#c9d3e6" stroke="#6b7a99" stroke-width="3"/><circle cx="24" cy="36" r="4" fill="#6b7a99"/>',
+star:'<path d="M30 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L7 23l16-2z" fill="#ffc93c" stroke="#c79410" stroke-width="3" stroke-linejoin="round"/>',
+trophy:'<path d="M18 6h24v14c0 10-6 18-12 18s-12-8-12-18z" fill="#ffc93c" stroke="#c79410" stroke-width="2"/><path d="M18 10H8c0 9 5 14 11 15M42 10h10c0 9-5 14-11 15" fill="none" stroke="#ffc93c" stroke-width="4"/><rect x="26" y="38" width="8" height="8" fill="#ffc93c"/><rect x="18" y="46" width="24" height="9" rx="2" fill="#7a4a26"/><path d="M23 10c0 8 2 14 6 18" stroke="#fff6c4" stroke-width="3" fill="none"/>',
+lock:'<rect x="14" y="26" width="32" height="26" rx="6" fill="#7d879c"/><path d="M20 26v-6a10 10 0 0 1 20 0v6" stroke="#7d879c" stroke-width="6" fill="none"/><circle cx="30" cy="38" r="4" fill="#fff"/>',
+spk:'<path d="M10 24h10l12-10v32L20 36H10z" fill="#0d1a33"/><path d="M38 20c4 6 4 14 0 20M44 14c8 10 8 22 0 32" stroke="#0d1a33" stroke-width="4" fill="none" stroke-linecap="round"/>',
+back:'<path d="M36 12L18 30l18 18" stroke="#0d1a33" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+home:'<path d="M10 30L30 12l20 18M16 26v24h28V26" stroke="#0d1a33" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+note:'<path d="M24 44V14l22-6v30" stroke="#0d1a33" stroke-width="5" fill="none"/><ellipse cx="19" cy="45" rx="7" ry="6" fill="#0d1a33"/><ellipse cx="41" cy="39" rx="7" ry="6" fill="#0d1a33"/>',
+bell:'<path d="M30 8c-10 0-14 8-14 18v10l-5 6h38l-5-6V26c0-10-4-18-14-18z" fill="#0d1a33"/><circle cx="30" cy="48" r="5" fill="#0d1a33"/>',
+table:'<rect x="8" y="10" width="44" height="40" rx="5" fill="#fff" stroke="#0d1a33" stroke-width="4"/><path d="M8 22h44M8 34h44M24 10v40" stroke="#0d1a33" stroke-width="3"/>',
+carrot:'<path d="M30 6c-4 6-10 8-12 4 2 6 8 8 12 6 4 2 10 0 12-6-2 4-8 2-12-4z" fill="#3f9e2c"/><path d="M20 18h20c0 14-6 30-10 38-4-8-10-24-10-38z" fill="#f2862e"/>'};
+const ico=(k,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 60 60" aria-hidden="true">${B[k]}</svg>`;
+const CNT=['ball','boot','cone','medal'];
+const NAMESP={ball:['мяч','мяча','мячей'],boot:['бутса','бутсы','бутс'],cone:['фишка','фишки','фишек'],medal:['медаль','медали','медалей']};
+const crest=(t,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2L36 8V20C36 30 28 36 20 39C12 36 4 30 4 20V8Z" fill="${t.c}" stroke="rgba(0,0,0,.3)"/><path d="M20 2L36 8V14H4V8Z" fill="rgba(255,255,255,.28)"/><text x="20" y="29" text-anchor="middle" font-family="Nunito,Roboto,sans-serif" font-weight="900" font-size="16" fill="#fff">${t.n.slice(0,1)}</text></svg>`;
+const coach=(s,joy)=>`<svg width="${s}" height="${s}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="62" cy="108" rx="44" ry="6" fill="rgba(0,0,0,.18)"/><path d="M20 84L10 70l13-3-8-15 15 1-3-16 14 7 3-16 11 12 9-14 7 15 13-9 1 16 14-1-5 14 14 4-11 10 8 13z" fill="#7a4e2d"/><ellipse cx="60" cy="82" rx="40" ry="24" fill="#93613a"/><path d="M68 62c28-4 44 8 42 20-2 12-20 16-36 12-10-4-14-22-6-32z" fill="#f2d3a6"/><circle cx="111" cy="82" r="5.5" fill="#2b1b10"/><circle cx="89" cy="73" r="4.5" fill="#2b1b10"/><circle cx="90.5" cy="71.5" r="1.5" fill="#fff"/><path d="${joy?'M84 85q8 9 16 1':'M86 88q6 5 12 1'}" stroke="#2b1b10" stroke-width="3" fill="${joy?'#c0392b':'none'}" stroke-linecap="round"/><ellipse cx="80" cy="84" rx="5" ry="3" fill="#f4a3a3" opacity=".8"/><path d="M58 52c0-16 34-16 34 0z" fill="#3b6fe0"/><path d="M88 50h20c0 4-6 6-20 4z" fill="#2a54b8"/><path d="M66 74q-6 14-18 18" stroke="#fff" stroke-width="2" fill="none"/><circle cx="46" cy="93" r="5" fill="#c9d3e6" stroke="#6b7a99" stroke-width="2"/><ellipse cx="44" cy="104" rx="10" ry="5" fill="#5a3a1e"/><ellipse cx="80" cy="104" rx="10" ry="5" fill="#5a3a1e"/></svg>`;
+const HC=['#3b6fe0','#ef4b4b','#2fbf6a','#ff9f1c'];
+const player=(s,g,c,num,joy)=>{g=g||'boy';c=c||HC[0];const sk='#f2c9a0',hr='#5a3a1e';return`<svg width="${s}" height="${Math.round(s*7/6)}" viewBox="0 0 120 140" aria-hidden="true"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.2)"/><rect x="44" y="104" width="12" height="20" fill="#fff"/><rect x="64" y="104" width="12" height="20" fill="#fff"/><rect x="44" y="104" width="12" height="5" fill="${c}"/><rect x="64" y="104" width="12" height="5" fill="${c}"/><path d="M40 124h18v8H38zM62 124h18l2 8H62z" fill="#111"/><path d="M36 92h48l-2 16H38z" fill="#fff"/><path d="M34 76q26-12 52 0l-2 20H36z" fill="${c}"/><text x="60" y="94" text-anchor="middle" font-family="Nunito,Roboto,sans-serif" font-weight="900" font-size="16" fill="#fff">${num||10}</text><path d="M38 80L${joy?'20 54':'26 100'}" stroke="${sk}" stroke-width="9" stroke-linecap="round"/><path d="M82 80L${joy?'100 54':'94 100'}" stroke="${sk}" stroke-width="9" stroke-linecap="round"/>${g==='girl'?`<path d="M80 44c14 4 16 20 10 30" stroke="${hr}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="84" cy="44" r="5" fill="${c}"/>`:''}<circle cx="60" cy="52" r="24" fill="${sk}"/><path d="M35 50c0-24 50-24 50 0-8-8-18-10-26-6-8-4-18-2-24 6z" fill="${hr}"/><circle cx="51" cy="54" r="3.2" fill="#2b1b10"/><circle cx="69" cy="54" r="3.2" fill="#2b1b10"/>${g==='girl'?'<path d="M46 50l-3-3M74 50l3-3" stroke="#2b1b10" stroke-width="2" stroke-linecap="round"/>':''}<path d="${joy?'M50 62q10 11 20 0z':'M52 63q8 7 16 0'}" stroke="#2b1b10" stroke-width="3" fill="${joy?'#c0392b':'none'}" stroke-linecap="round"/><ellipse cx="45" cy="61" rx="4.5" ry="2.8" fill="#f4a3a3" opacity=".8"/><ellipse cx="75" cy="61" rx="4.5" ry="2.8" fill="#f4a3a3" opacity=".8"/></svg>`};
+const me=(s,joy)=>player(s,S.hero&&S.hero.g,S.hero&&S.hero.c,10,joy);
+
+/* ---------- данные ---------- */
+const TEAMS=[['Тигры','#f28c28'],['Ракеты','#3b6fe0'],['Акулы','#1aa3a3'],['Орлы','#8a5a3b'],['Волки','#6b7280'],['Драконы','#d2452f'],['Пантеры','#7b2cbf'],['Медведи','#5a3a1e'],['Кометы','#c9a000'],['Дельфины','#0ea5e9'],['Соколы','#475569'],['Бизоны','#9a3412']];
+const MYNAMES=['Молнии','Звёзды','Ракеты','Тигры','Соколы','Драконы'];
+const LV=[
+ {k:'trainA',s:'Т1',n:'Тренировка: удары',h:'Привет! Я тренер Тоша. Реши задачку правильно — и твой игрок забьёт гол!'},
+ {k:'trainD',s:'Т2',n:'Тренировка: вратарь',h:'Теперь ты вратарь! Ответь правильно с первого раза — и поймаешь мяч.'},
+ {k:'g',r:0,s:'1',n:'Группа: матч 1',h:'Начинается групповой этап! Займи первое или второе место в таблице, чтобы пройти дальше.'},
+ {k:'g',r:1,s:'2',n:'Группа: матч 2'},{k:'g',r:2,s:'3',n:'Группа: матч 3'},{k:'g',r:3,s:'4',n:'Группа: матч 4',h:'Вторая половина группы. Каждое очко важно!'},{k:'g',r:4,s:'5',n:'Группа: матч 5'},{k:'g',r:5,s:'6',n:'Группа: матч 6',h:'Последний матч группы! Посмотри таблицу.'},
+ {k:'po',s:'1/8',n:'1/8 финала',h:'Плей-офф! Здесь нужно побеждать. Если будет ничья — будет серия пенальти.'},
+ {k:'po',s:'1/4',n:'Четвертьфинал'},{k:'po',s:'1/2',n:'Полуфинал',h:'Полуфинал! Осталось совсем чуть-чуть до финала.'},
+ {k:'po',s:'Ф',n:'Финал',h:'Финал! Победи — и кубок твой!'}];
+const GR=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]],[[1,0],[3,2]],[[2,0],[3,1]],[[3,0],[2,1]]];
+const AGES={1:{n:'4–5 лет',d:'счёт до 10, цифры, больше и меньше'},2:{n:'5–7 лет',d:'+ и − до 10, счёт до 20'},3:{n:'7–9 лет',d:'+ и − до 100, умножение, задачи'}};
+const PRAISE=['Молодец!','Правильно!','Супер!','Отлично!','Здорово!','Класс!'];
+
+/* ---------- состояние ---------- */
+const fresh=()=>({age:1,ageSet:false,hero:null,team:null,level:0,stars:[],cups:0,season:1,group:null,po:{},opt:{voice:1,music:1,sfx:1},diploma:false});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.opt)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const blank=t=>({n:t.n,c:t.c,me:t.me||0,p:0,w:0,d:0,l:0,gf:0,ga:0});
+function newGroup(){const r=shuffle(TEAMS.slice()).slice(0,3).map(([n,c])=>blank({n,c}));S.group={teams:[blank({n:S.team.n,c:S.team.c,me:1}),...r]};S.po={};save()}
+const pts=t=>t.w*3+t.d;
+const order=()=>S.group.teams.map((t,i)=>({...t,i})).sort((a,b)=>pts(b)-pts(a)||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||b.me-a.me);
+function apply(a,b,x,y){const A=S.group.teams[a],B=S.group.teams[b];A.p++;B.p++;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;if(x>y){A.w++;B.l++}else if(x<y){B.w++;A.l++}else{A.d++;B.d++}}
+function opponent(){const L=LV[S.level];if(L.k==='g'){const p=GR[L.r].find(p=>p.includes(0));return S.group.teams[p[0]?p[0]:p[1]]}
+ if(L.k==='po'){if(!S.po[S.level]){const used=S.group.teams.map(t=>t.n).concat(Object.values(S.po).map(t=>t.n));const f=shuffle(TEAMS.filter(([n])=>!used.includes(n)))[0]||TEAMS[0];S.po[S.level]={n:f[0],c:f[1]};save()}return S.po[S.level]}
+ return{n:'Тренер Тоша',c:'#8a5a3b'}}
+
+/* ---------- звук и голос ---------- */
+let ac=null;
+const au=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function tone(f,d,type,v,t0){const c=au();if(!c)return;const t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v){const c=au();if(!c)return;const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=900;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start()}
+function sfx(k){if(!S.opt.sfx)return;
+ if(k==='tap')tone(700,.06,'triangle',.06);
+ else if(k==='ok')[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.12,i*.08));
+ else if(k==='bad'){tone(260,.18,'square',.05);tone(200,.25,'square',.05,.12)}
+ else if(k==='kick')tone(140,.12,'sine',.25);
+ else if(k==='goal'){noise(1.4,.25);[523,659,784,1046,1319].forEach((f,i)=>tone(f,.22,'square',.05,i*.09))}
+ else if(k==='whistle'){tone(2200,.18,'sine',.08);tone(2300,.4,'sine',.08,.2)}
+ else if(k==='save')tone(330,.2,'triangle',.12);
+ else if(k==='win')[523,523,659,784,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.14));}
+const MEL=[392,392,523,392,330,392,440,0,440,440,523,440,392,330,294,0];let mi=0,mt=null;
+function music(on){clearInterval(mt);mt=null;if(on&&S.opt.music&&!document.hidden)mt=setInterval(()=>{const f=MEL[mi++%MEL.length];if(f)tone(f,.28,'square',.018);if(mi%2===1)tone(98,.2,'sine',.05)},300)}
+function speak(t){if(!S.opt.voice||!t)return;try{if(window.Android&&Android.speak){Android.speak(t);return}}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.95;u.pitch=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{if(window.Android&&Android.stopSpeaking)Android.stopSpeaking();else speechSynthesis.cancel()}catch(e){}};
+document.addEventListener('pointerdown',()=>{au();if(S.opt.music&&!mt)music(true)},{passive:true});
+
+/* ---------- общее ---------- */
+const SCR=['menu','cup','match','parents'];let cur='menu';
+function go(s){cur=s;for(const x of SCR)$(x).classList.toggle('hide',x!==s);if(s==='cup')renderCup();if(s==='menu')renderMenu();if(s==='parents')renderParents()}
+let tt=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function confetti(el){const r=el.getBoundingClientRect(),cs=['#ffc93c','#2fbf6a','#ef4b4b','#3b6fe0','#fff'];for(let i=0;i<16;i++){const d=document.createElement('i');d.className='cf';d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';d.style.background=pick(cs);d.style.setProperty('--dx',R(-130,130)+'px');d.style.setProperty('--dy',R(-170,40)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),950)}}
+let D=null;const ov=$('ov'),card=$('card');
+function dlg(html,keep,after){D={keep,after};card.innerHTML=(keep?'':'<button class="cx" data-x type="button" aria-label="Закрыть">✕</button>')+html;ov.classList.remove('hide')}
+function closeOv(){ov.classList.add('hide');D=null;hush()}
+ov.addEventListener('click',e=>{if(e.target===ov&&D&&!D.keep)closeOv()});
+
+/* ---------- задачки ---------- */
+function grp(k,n,per,cross,sz){sz=sz||(n>12?30:n>6?36:44);let h='';for(let i=0;i<n;i++)h+=`<i class="${i>=n-(cross||0)?'x':''}">${ico(k,sz)}</i>`;return`<span class="grp"${per?` style="display:inline-grid;grid-template-columns:repeat(${per},auto)"`:''}>${h}</span>`}
+function numOpts(a,lo,hi,big){const s=new Set([a]),d=big?[1,-1,2,-2,10,-10,3,-3]:[1,-1,2,-2,3,-3];let g=0;while(s.size<4&&g<90){g++;const v=a+pick(d);if(v>=lo&&v<=hi)s.add(v)}let v=lo;while(s.size<4)s.add(v++);const r=[...s];return S.age==1?r.sort((x,y)=>x-y):shuffle(r)}
+const mk=(say,vis,big,opts,a)=>({say,vis,big,a,opts:opts.map(o=>typeof o==='object'?o:{v:o,l:o})});
+const TK={
+ count(){const n=R(1,S.age==1?7:10),k=pick(CNT);return mk(`Сколько ${NAMESP[k][2]}?`,grp(k,n),'',numOpts(n,0,12),n)},
+ count20(){const n=R(8,20),k=pick(CNT);return mk(`Сколько ${NAMESP[k][2]}? Считай по пять.`,grp(k,n,5,0,30),'',numOpts(n,0,25),n)},
+ digit(){const n=R(0,9),s=new Set([n]);while(s.size<4)s.add(R(0,9));return mk(`Найди цифру ${W[n]}`,'','',shuffle([...s]),n)},
+ add(){let a,b;if(S.age==1){a=R(1,3);b=R(1,5-a)}else{a=R(1,7);b=R(1,10-a)}const k=pick(CNT);return mk(`Сколько будет ${a} плюс ${b}?`,grp(k,a)+'<b class="op">+</b>'+grp(k,b),`${a} + ${b} = ?`,numOpts(a+b,0,12),a+b)},
+ sub(){const a=R(3,10),b=R(1,a-1),k=pick(CNT);return mk(`Было ${a}, убрали ${b}. Сколько осталось?`,grp(k,a,0,b),`${a} − ${b} = ?`,numOpts(a-b,0,10),a-b)},
+ cmp(){const mx=S.age==1?6:20;let a=R(1,mx),b;do{b=R(1,mx)}while(b===a);
+   if(S.age==1){const k=pick(CNT);return mk('Где больше? Нажми!','','',[{v:a,l:grp(k,a,3,0,28)},{v:b,l:grp(k,b,3,0,28)}],Math.max(a,b))}
+   return mk(`Какое число больше: ${a} или ${b}?`,'','',[a,b],Math.max(a,b))},
+ next(){const d=S.age==1?1:pick([1,1,2]),s=R(1,S.age==1?6:12);return mk('Какое число будет дальше?','',`${s}, ${s+d}, ${s+2*d}, ?`,numOpts(s+3*d,0,30),s+3*d)},
+ add2(){const a=R(12,79),b=R(5,Math.min(30,99-a));return mk(`Сколько будет ${a} плюс ${b}?`,'',`${a} + ${b} = ?`,numOpts(a+b,0,130,1),a+b)},
+ sub2(){const a=R(20,99),b=R(5,Math.min(40,a-5));return mk(`Сколько будет ${a} минус ${b}?`,'',`${a} − ${b} = ?`,numOpts(a-b,0,130,1),a-b)},
+ mul(){const x=R(2,5),y=R(2,9),k=pick(CNT);return mk(`Сколько будет ${x} умножить на ${y}?`,x*y<=20?grp(k,x*y,y,0,28):'',`${x} × ${y} = ?`,numOpts(x*y,0,100,1),x*y)},
+ miss(){const a=R(2,15),x=R(2,15);return mk('Какое число пропущено?','',`? + ${a} = ${a+x}`,numOpts(x,0,40),x)},
+ word(){const t=R(0,2);let s,a;
+   if(t==0){const x=R(5,30),y=R(2,15);s=`В первом тайме команда забила ${x} ${pl(x,['гол','гола','голов'])} на тренировке, а во втором ещё ${y}. Сколько всего голов?`;a=x+y}
+   else if(t==1){const x=R(10,40),y=R(2,x-3);s=`В сетке было ${x} ${pl(x,NAMESP.ball)}. Тренер взял ${y}. Сколько мячей осталось?`;a=x-y}
+   else{const x=R(2,5),y=R(2,6);s=`На поле ${x} ${pl(x,['ряд','ряда','рядов'])} фишек, в каждом по ${y}. Сколько всего фишек?`;a=x*y}
+   return mk(s,`<p class="word">${s}</p>`,'',numOpts(a,0,150,1),a)}};
+const POOL={1:['count','count','digit','add','cmp','next'],2:['add','add','sub','count20','cmp','next'],3:['add2','sub2','mul','mul','miss','word']};
+const task=()=>TK[pick(POOL[S.age])]();
+
+/* ---------- меню ---------- */
+function renderMenu(){const w=Math.min(innerWidth*.34,160);$('hero').innerHTML=(S.hero?me(w,1):player(w,'boy',HC[0],10,1))+coach(S.hero?w:w);
+ $('homeA').innerHTML=ico('home',30);
+ const t=(id,k,on)=>{$(id).innerHTML=ico(k,32);$(id).classList.toggle('off',!on)};t('tVoice','spk',S.opt.voice);t('tMusic','note',S.opt.music);t('tSfx','bell',S.opt.sfx)}
+$('play').onclick=()=>{sfx('tap');if(!S.ageSet)return ageDlg();if(!S.hero||!S.team)return heroDlg();go('cup')};
+$('tVoice').onclick=()=>{S.opt.voice^=1;save();renderMenu();if(S.opt.voice)speak('Голос включён')};
+$('tMusic').onclick=()=>{S.opt.music^=1;save();renderMenu();music(!!S.opt.music)};
+$('tSfx').onclick=()=>{S.opt.sfx^=1;save();renderMenu();sfx('tap')};
+$('toParents').onclick=gate;
+function ageDlg(){dlg(`<h2>Сколько лет игроку?</h2><div class="ages">${[1,2,3].map(a=>`<button class="age" data-age="${a}" type="button"><b>${AGES[a].n}</b><small>${AGES[a].d}</small></button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:15px">Сложность можно поменять в разделе «Для родителей»</p>`);speak('Сколько тебе лет?')}
+let HD={g:'boy',c:HC[0],n:MYNAMES[0]};
+function heroDlg(keep){if(!keep&&S.hero)HD={...S.hero,n:S.team?S.team.n:MYNAMES[0]};
+ dlg(`<h2>Твой игрок и команда</h2><div class="heroes">${['boy','girl'].map(g=>`<button class="age ${HD.g===g?'on':''}" data-hg="${g}" type="button">${player(84,g,HD.c,10)}<b style="font-size:19px">${g==='boy'?'Мальчик':'Девочка'}</b></button>`).join('')}</div>
+ <div class="hcs">${HC.map(c=>`<button class="hc ${HD.c===c?'on':''}" data-hc="${c}" style="background:${c}" type="button" aria-label="цвет формы"></button>`).join('')}</div>
+ <div class="teams">${MYNAMES.map(n=>`<button class="${HD.n===n?'on':''}" data-tn="${n}" type="button">${crest({n,c:HD.c},34)}${n}</button>`).join('')}</div>
+ <div><button class="btn g" data-herook type="button">Готово</button></div>`);
+ if(!keep)speak('Выбери игрока, цвет формы и название команды')}
+
+/* ---------- диалоги: клики ---------- */
+card.addEventListener('click',e=>{const t=e.target;let b;
+ if(t.closest('[data-x]')){sfx('tap');return closeOv()}
+ if(b=t.closest('[data-age]')){S.age=+b.dataset.age;S.ageSet=true;save();closeOv();if(cur==='parents')return renderParents();if(!S.hero||!S.team)return heroDlg();return go('cup')}
+ if(b=t.closest('[data-hg]')){HD.g=b.dataset.hg;sfx('tap');return heroDlg(1)}
+ if(b=t.closest('[data-hc]')){HD.c=b.dataset.hc;sfx('tap');return heroDlg(1)}
+ if(b=t.closest('[data-tn]')){HD.n=b.dataset.tn;sfx('tap');return heroDlg(1)}
+ if(t.closest('[data-herook]')){const had=!!S.team;S.hero={g:HD.g,c:HD.c};S.team={n:HD.n,c:HD.c};if(S.group){const m=S.group.teams.find(x=>x.me);m.n=HD.n;m.c=HD.c}save();sfx('ok');closeOv();if(cur==='parents')return renderParents();return go(cur==='menu'?'cup':cur)}
+ if(t.closest('[data-go]')){sfx('tap');const f=D&&D.after;closeOv();if(f)f();return}
+ if(b=t.closest('[data-pd]'))return gateKey(+b.dataset.pd);
+ if(t.closest('[data-reset]')){S=fresh();save();closeOv();toast('Прогресс сброшен');renderParents()}});
+
+/* ---------- турнир ---------- */
+function renderCup(){if(!S.group)newGroup();
+ const box=$('cupbox'),N=LV.length,Wd=Math.min(box.clientWidth||$('cupsc').clientWidth||360,620),step=120,OFF=[0,.22,.3,.22,0,-.22,-.3,-.22];
+ const P=LV.map((_,i)=>({x:Math.round(Wd/2+OFF[i%8]*Wd),y:80+i*step})),H=80+N*step+40;
+ const d=P.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
+ let h=`<svg class="road" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="3 16" stroke-linecap="round"/></svg>`;
+ P.forEach((p,i)=>{const st=S.stars[i]||0,cl=i<S.level?'done':i===S.level?'cur':'lock',L=LV[i];
+  h+=`<button class="node ${cl}" style="left:${p.x}px;top:${p.y}px" data-l="${i}" type="button" aria-label="${L.n}">${cl==='lock'?ico('lock',32):L.k==='trainA'||L.k==='trainD'?ico('cone',40):i===N-1?ico('trophy',44):L.s}${cl==='done'?`<span class="st">${'★'.repeat(st)}</span>`:''}<span class="lb">${L.n}</span></button>`});
+ box.style.height=H+'px';box.innerHTML=h;
+ $('starsTotal').innerHTML=ico('trophy',26)+S.cups;
+ $('tblBtn').innerHTML=ico('table',26)+'Таблица';
+ $('cupBack').innerHTML=ico('back',30);
+ $('cupPlay').textContent=LV[S.level].n;
+ const c=box.querySelector('.node.cur');if(c)requestAnimationFrame(()=>c.scrollIntoView({block:'center'}))}
+$('cupbox').addEventListener('click',e=>{const n=e.target.closest('.node');if(!n)return;const i=+n.dataset.l;sfx('tap');
+ if(i===S.level)preMatch();else if(i<S.level)toast(`${LV[i].n}: пройдено ${'★'.repeat(S.stars[i]||0)}`);else toast(`Сначала: ${LV[S.level].n}`)});
+$('cupPlay').onclick=()=>{sfx('tap');preMatch()};
+$('cupBack').onclick=()=>{sfx('tap');go('menu')};
+$('tblBtn').onclick=()=>{sfx('tap');showTable()};
+function tableHTML(){return`<table class="tbl"><tr><th>#</th><th class="t">Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th></tr>${order().map((t,k)=>`<tr class="${t.me?'me':''} ${k<2?'q':''}"><td>${k+1}</td><td class="t"><span>${crest(t,26)}${t.n}</span></td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}:${t.ga}</td><td><b>${pts(t)}</b></td></tr>`).join('')}</table>`}
+function showTable(){dlg(`<h2>Таблица группы</h2>${tableHTML()}<p style="margin:0;color:var(--mute);font-size:15px">Две первые команды выходят в плей-офф</p>`)}
+function preMatch(){const L=LV[S.level],o=opponent(),tr=L.k!=='g'&&L.k!=='po';
+ dlg(`${L.h?`<div class="mas">${coach(110)}<div class="bub">${L.h}</div></div>`:''}<h2>${L.n}</h2>${tr?'':`<div class="vs"><div class="t">${crest(S.team,64)}${S.team.n}</div><div class="x">VS</div><div class="t">${crest(o,64)}${o.n}</div></div>`}<div><button class="btn g" data-go type="button">На поле!</button></div>`,0,startMatch);
+ speak(L.h||(tr?L.n:`${L.n}. Играем с командой ${o.n}`))}
+
+/* ---------- матч ---------- */
+let M=null;
+$('stripes').innerHTML=[...Array(10)].map((_,i)=>`<rect x="${i*60}" y="0" width="60" height="300" fill="${i%2?'#27914a':'#2fa34f'}"/>`).join('');
+const keeper=(x,c)=>`<g transform="translate(${x},150)"><rect x="-11" y="-6" width="22" height="26" rx="6" fill="${c}"/><circle cy="-16" r="11" fill="#f2c9a0"/><rect x="-18" y="-4" width="8" height="8" rx="3" fill="#fff"/><rect x="10" y="-4" width="8" height="8" rx="3" fill="#fff"/></g>`;
+const ballTo=(x,y)=>{$('ball').style.transform=`translate(${x}px,${y}px)`;const s=$('shadow');s.setAttribute('cx',x);s.setAttribute('cy',y+14)};
+function flash(t){const f=$('flash');f.textContent=t;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1100)}
+function startMatch(){const L=LV[S.level],o=opponent();
+ M={L,o,tr:L.k==='trainA'||L.k==='trainD',me:0,op:0,i:0,n:L.k==='trainA'||L.k==='trainD'?5:8,ok:0,tot:0,pen:null};
+ $('kL').innerHTML=keeper(36,S.team.c);$('kR').innerHTML=keeper(564,M.tr?'#8a5a3b':o.c);
+ go('match');sfx('whistle');board();moment()}
+function board(){const o=M.o,mm=M.pen?'Пенальти':M.tr?'Тренировка':`${Math.min(90,Math.round(M.i/M.n*90))}′`;
+ $('board').innerHTML=`<button class="ib" id="mBack" type="button" aria-label="Выйти">${ico('back',28)}</button><div class="tm">${crest(S.team,30)}<span>${S.team.n}</span></div><div class="sc">${M.me}:${M.op}${M.pen?`<small>пен. ${M.pen.me}:${M.pen.op}</small>`:`<small>${mm}</small>`}</div><div class="tm r"><span>${M.tr?'Тренер':o.n}</span>${M.tr?ico('whistle',30):crest(o,30)}</div>`;
+ $('mBack').onclick=()=>{sfx('tap');dlg('<h2>Выйти из матча?</h2><p style="margin:0">Матч начнётся заново.</p><div><button class="btn" data-go type="button">Выйти</button></div>',0,()=>{M=null;go('cup')})}}
+function moment(){
+ let atk;if(M.pen){atk=true}else if(M.L.k==='trainA')atk=true;else if(M.L.k==='trainD')atk=false;else atk=M.i%2===0;
+ M.atk=atk;M.t=task();M.miss=0;M.lock=false;
+ ballTo(atk?340:260,150);
+ const tg=$('tag');tg.className='tag '+(M.pen?'p':atk?'a':'d');tg.textContent=M.pen?'Пенальти: бей!':atk?'Атака! Реши и бей':'Защита! Реши и лови';
+ $('cnt').textContent=M.pen?`Удар ${M.pen.k+1}`:`Момент ${M.i+1} из ${M.n}`;
+ const t=M.t;
+ $('qcard').innerHTML=`<div class="qh"><button class="ib" id="say" type="button" aria-label="Повторить">${ico('spk',28)}</button><span>${t.vis||t.big?t.say:''}</span></div>${t.vis?`<div class="vis">${t.vis}</div>`:''}${t.big?`<div class="big">${t.big}</div>`:''}${!t.vis&&!t.big?`<div class="big sm">${t.say}</div>`:''}<div class="opts${t.opts.length==2?' two':''}">${t.opts.map(o=>`<button class="opt" data-v="${o.v}" type="button">${o.l}</button>`).join('')}</div>`;
+ $('say').onclick=()=>speak(M.t.say);
+ speak(t.say)}
+$('qcard').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!M||M.lock)return;const v=+b.dataset.v;
+ if(v!==M.t.a){M.miss++;b.classList.add('no');b.disabled=true;sfx('bad');speak('Попробуй ещё раз');if(M.miss>=2){const c=$('qcard').querySelector(`.opt[data-v="${M.t.a}"]`);if(c)c.classList.add('hint')}return}
+ M.lock=true;b.classList.add('ok');const first=!M.miss;M.tot++;if(first)M.ok++;
+ sfx('kick');resolve(first,b)});
+function resolve(first,b){
+ if(M.pen){const P=M.pen;
+   if(first){P.me++;ballTo(592,R(125,175));setTimeout(()=>{sfx('goal');flash('ГОЛ!');confetti(b)},500)}else{ballTo(556,150);setTimeout(()=>{sfx('save');flash('Мимо')},500)}
+   const opg=Math.random()<.55;setTimeout(()=>{ballTo(opg?8:44,opg?R(125,175):150);setTimeout(()=>{if(opg){P.op++;flash('Соперник забил')}else{sfx('save');flash('Сейв!')}board()},500)},1500);
+   P.k++;setTimeout(()=>{board();const done=(P.k>=5&&P.me!==P.op)||P.k>=10;if(done)return end();moment()},3100);return}
+ if(M.atk){if(first){M.me++;ballTo(592,R(125,175));setTimeout(()=>{sfx('goal');flash('ГОЛ!');confetti(b);speak(pick(['Гол!','Го-о-ол!','Отличный удар!']))},500)}
+   else{ballTo(560,R(0,1)?60:240);setTimeout(()=>{flash('Мимо!');speak('Почти! Удар мимо.')},500)}}
+ else{if(first){ballTo(48,150);setTimeout(()=>{sfx('save');flash('Сейв!');speak(pick(['Поймал!','Отличный сейв!','Вратарь молодец!']))},500)}
+   else{if(!M.tr)M.op++;ballTo(8,R(125,175));setTimeout(()=>{flash(M.tr?'Пропустил':'Гол соперника');speak('Пропустили. Ничего, отыграемся!')},500)}}
+ M.i++;setTimeout(()=>{board();if(M.i>=M.n){if(M.L.k==='po'&&M.me===M.op){M.pen={k:0,me:0,op:0};sfx('whistle');toast('Ничья! Серия пенальти');board();return setTimeout(moment,900)}return end()}moment()},2000)}
+function end(){sfx('whistle');const L=M.L,acc=M.tot?M.ok/M.tot:1,st=acc>=.85?3:acc>=.6?2:1;
+ let win=true,head,text='';
+ if(L.k==='g'){const p=GR[L.r];for(const [a,b] of p){if(a===0||b===0){const opp=a===0?b:a;a===0?apply(0,opp,M.me,M.op):apply(opp,0,M.op,M.me)}else{const g=()=>[0,0,1,1,1,2,2,3][R(0,7)];apply(a,b,g(),g())}}
+  head=M.me>M.op?'Победа!':M.me<M.op?'Поражение':'Ничья';text=M.me>M.op?'+3 очка в таблицу':M.me<M.op?'Не беда, впереди ещё матчи!':'+1 очко в таблицу'}
+ else if(L.k==='po'){win=M.pen?M.pen.me>M.pen.op:M.me>M.op;head=win?(S.level===LV.length-1?'Кубок наш!':'Проходим дальше!'):'Соперник оказался сильнее';text=win?'':'Попробуй этот матч ещё раз!'}
+ else{head='Тренировка окончена!';text=`Правильно с первого раза: ${M.ok} из ${M.tot}`}
+ if(win)S.stars[S.level]=Math.max(S.stars[S.level]||0,st);
+ let next=()=>{};
+ if(L.k==='g'&&S.level===7){const place=order().findIndex(t=>t.me)+1;
+   if(place<=2){S.level++;next=()=>{dlg(`<h2>Группа пройдена!</h2><p style="margin:0">Ты на ${place} месте и выходишь в плей-офф!</p>${tableHTML()}<div><button class="btn g" data-go type="button">Ура!</button></div>`,1,()=>go('cup'));speak('Группа пройдена! Выходим в плей-офф!')}}
+   else{next=()=>{dlg(`<h2>${place} место в группе</h2><p style="margin:0">Чтобы выйти в плей-офф, нужно первое или второе место. Сыграем группу ещё раз — у тебя получится!</p>${tableHTML()}<div><button class="btn g" data-go type="button">Играть снова</button></div>`,1,()=>{newGroup();S.level=2;save();go('cup')});speak('Сыграем группу ещё раз. У тебя получится!')}}}
+ else if(L.k==='po'&&win&&S.level===LV.length-1){S.cups++;next=()=>{newSeason();dlg(`<h2>Чемпион!</h2><div style="line-height:0">${me(120,1)}${ico('trophy',110)}</div><div class="bub" style="text-align:center">${S.team.n} — обладатели Звёздного кубка!<br>Сезон ${S.season-1} завершён.</div><div><button class="btn g" data-go type="button">Новый сезон</button></div>`,1,()=>go('cup'));speak('Ура! Кубок наш! Ты чемпион!');sfx('win')}}
+ else if(win){S.level++;next=()=>go('cup')}
+ else next=()=>go('cup');
+ save();
+ dlg(`<div class="mas">${me(100,win)}<div class="bub">${head}${text?'<br><small style="font-weight:700">'+text+'</small>':''}</div></div>${M.tr?'':`<div class="vs"><div class="t">${crest(S.team,52)}${S.team.n}</div><div class="x" style="font-size:44px;color:var(--ink)">${M.me}:${M.op}</div><div class="t">${crest(M.o,52)}${M.o.n}</div></div>${M.pen?`<div>Пенальти ${M.pen.me}:${M.pen.op}</div>`:''}`}${win?`<div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div>`:''}<div><button class="btn g" data-go type="button">Дальше</button></div>`,1,next);
+ speak(head);if(win&&!M.tr&&M.me>M.op)confetti($('board'));M=null}
+function newSeason(){S.season++;S.level=2;newGroup();save()}
+
+/* ---------- родители ---------- */
+let gSeq=[],gIn=[];
+function gate(){sfx('tap');gSeq=[R(1,9),R(1,9),R(1,9)];gIn=[];dlg(`<h2>Только для взрослых</h2><p style="margin:0">Нажмите цифры по порядку: <b>${gSeq.map(n=>W[n]).join(', ')}</b></p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pd="${n}" type="button">${n}</button>`).join('')}</div>`)}
+function gateKey(n){gIn.push(n);if(gSeq[gIn.length-1]!==n){toast('Неверно, попробуйте ещё раз');return gate()}if(gIn.length===3){closeOv();go('parents')}}
+function renderParents(){$('parBack').innerHTML=ico('back',30);
+ const sw=(k,n)=>`<div class="sw"><span>${n}</span><button class="tg ${S.opt[k]?'on':''}" data-opt="${k}" type="button" aria-label="${n}"></button></div>`;
+ $('parIn').innerHTML=`<div><h3>Сложность задачек</h3><div class="ages">${[1,2,3].map(a=>`<button class="age ${S.age==a?'on':''}" data-setage="${a}" type="button"><b>${AGES[a].n}</b><small>${AGES[a].d}</small></button>`).join('')}</div></div>
+ <div><h3>Игрок и команда</h3><div class="sw"><span style="display:flex;align-items:center;gap:10px">${S.hero?me(44):''}${S.team?S.team.n:'не выбрана'}</span><button class="sbtn" data-chhero type="button">Сменить</button></div></div>
+ <div><h3>Звук</h3>${sw('voice','Озвучка заданий')}${sw('music','Музыка')}${sw('sfx','Звуки')}</div>
+ <div><h3>Прогресс</h3><p>Сезон ${S.season}, этап: ${LV[S.level].n}. Кубков: ${S.cups}.</p><button class="danger" data-askreset type="button">Сбросить прогресс</button></div>
+ <div><h3>О игре</h3><p>Звёздный кубок учит счёту, сравнению чисел, сложению, вычитанию и умножению. Каждый момент матча — задачка: верный ответ с первого раза в атаке — гол, в защите — сейв. Ошибки не наказываются: ребёнок пробует снова, а после двух ошибок игра подсказывает.</p><p>Без рекламы и покупок. Игра не собирает данных: прогресс хранится только на этом устройстве.</p></div>`}
+$('parIn').addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-setage]')){S.age=+b.dataset.setage;S.ageSet=true;save();renderParents();sfx('tap')}
+ if(b=t.closest('[data-opt]')){S.opt[b.dataset.opt]^=1;save();renderParents();if(b.dataset.opt==='music')music(!!S.opt.music);sfx('tap')}
+ if(t.closest('[data-chhero]')){sfx('tap');heroDlg()}
+ if(t.closest('[data-askreset]'))dlg('<h2>Сбросить весь прогресс?</h2><p style="margin:0">Турнир, кубки и команда начнутся заново.</p><button class="danger" data-reset type="button">Да, сбросить</button>')});
+$('parBack').onclick=()=>{sfx('tap');go('menu')};
+
+window.onAndroidBack=()=>{if(D){if(D.keep)return true;closeOv();return true}if(cur==='match'){$('mBack').click();return true}if(cur!=='menu'){go(cur==='parents'?'menu':'menu');return true}return false};
+window.appPause=()=>music(false);window.appResume=()=>music(true);
+document.addEventListener('visibilitychange',()=>music(!document.hidden));
+window.__game={get S(){return S},get M(){return M},get D(){return D},go};
+go('menu');
+}
+</script>
+<script>if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
