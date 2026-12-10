@@ -114,8 +114,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
         <g id="stripes"></g>
         <g fill="none" stroke="#fff" stroke-width="3" opacity=".85"><rect x="12" y="12" width="576" height="276"/><line x1="300" y1="12" x2="300" y2="288"/><circle cx="300" cy="150" r="40"/><rect x="12" y="80" width="70" height="140"/><rect x="518" y="80" width="70" height="140"/></g>
         <rect x="0" y="112" width="12" height="76" fill="#fff" opacity=".9"/><rect x="588" y="112" width="12" height="76" fill="#fff" opacity=".9"/>
-        <g id="kL"></g><g id="kR"></g>
-        <ellipse id="shadow" cx="300" cy="164" rx="12" ry="4" fill="#000" opacity=".25"/>
+        <image id="pL" width="100" height="133"/><image id="pR" width="100" height="133"/>
+        <ellipse id="shadow" cx="300" cy="184" rx="12" ry="4" fill="#000" opacity=".25"/>
         <g id="ball" style="transform:translate(300px,150px)"><circle r="12" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M0-5.5l5.5 4-2 6.5h-7l-2-6.5z" fill="#111"/></g>
       </svg>
       <div class="flash"><b id="flash"></b></div>
@@ -188,7 +188,9 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .teams button{background:#fff;border:4px solid #dde3f0;border-radius:16px;display:grid;justify-items:center;padding:8px 4px;font-size:15px}
 .teams button.on{border-color:var(--ok);background:#e6f8ec}
-.heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.heroes .age{padding:6px 2px}
+.crest{display:inline-grid;place-items:center;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 2px 0 rgba(0,0,0,.2);flex:none;font-weight:900;line-height:1}.crest img{display:block}
+.kid{display:block;object-fit:contain}
 .hcs{display:flex;gap:12px;justify-content:center}.hc{width:50px;height:50px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #dde3f0}.hc.on{box-shadow:0 0 0 4px var(--ink)}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pad button{background:#fff;font-size:28px;min-height:60px;border:3px solid #dde3f0}
@@ -199,7 +201,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 </style>
 <div id="ov" class="ov hide"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
-
+<script src="sprites.js"></script>
+<script src="kids.js"></script>
 <script>
 {
 const KEY='schitayka_cup_v1',$=id=>document.getElementById(id);
@@ -228,15 +231,17 @@ carrot:'<path d="M30 6c-4 6-10 8-12 4 2 6 8 8 12 6 4 2 10 0 12-6-2 4-8 2-12-4z" 
 const ico=(k,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 60 60" aria-hidden="true">${B[k]}</svg>`;
 const CNT=['ball','boot','cone','medal'];
 const NAMESP={ball:['мяч','мяча','мячей'],boot:['бутса','бутсы','бутс'],cone:['фишка','фишки','фишек'],medal:['медаль','медали','медалей']};
-const crest=(t,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2L36 8V20C36 30 28 36 20 39C12 36 4 30 4 20V8Z" fill="${t.c}" stroke="rgba(0,0,0,.3)"/><path d="M20 2L36 8V14H4V8Z" fill="rgba(255,255,255,.28)"/><text x="20" y="29" text-anchor="middle" font-family="Nunito,Roboto,sans-serif" font-weight="900" font-size="16" fill="#fff">${t.n.slice(0,1)}</text></svg>`;
+const crest=(t,s=40)=>t.a&&SPR.an[t.a]?`<span class="crest" style="--c:${t.c};width:${s}px;height:${s}px">${animalImg(t.a,s-6)}</span>`:`<span class="crest" style="--c:${t.c};width:${s}px;height:${s}px;color:#fff;font-size:${s/2.4}px">${t.n.slice(0,1)}</span>`;
 const coach=(s,joy)=>`<svg width="${s}" height="${s}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="62" cy="108" rx="44" ry="6" fill="rgba(0,0,0,.18)"/><path d="M20 84L10 70l13-3-8-15 15 1-3-16 14 7 3-16 11 12 9-14 7 15 13-9 1 16 14-1-5 14 14 4-11 10 8 13z" fill="#7a4e2d"/><ellipse cx="60" cy="82" rx="40" ry="24" fill="#93613a"/><path d="M68 62c28-4 44 8 42 20-2 12-20 16-36 12-10-4-14-22-6-32z" fill="#f2d3a6"/><circle cx="111" cy="82" r="5.5" fill="#2b1b10"/><circle cx="89" cy="73" r="4.5" fill="#2b1b10"/><circle cx="90.5" cy="71.5" r="1.5" fill="#fff"/><path d="${joy?'M84 85q8 9 16 1':'M86 88q6 5 12 1'}" stroke="#2b1b10" stroke-width="3" fill="${joy?'#c0392b':'none'}" stroke-linecap="round"/><ellipse cx="80" cy="84" rx="5" ry="3" fill="#f4a3a3" opacity=".8"/><path d="M58 52c0-16 34-16 34 0z" fill="#3b6fe0"/><path d="M88 50h20c0 4-6 6-20 4z" fill="#2a54b8"/><path d="M66 74q-6 14-18 18" stroke="#fff" stroke-width="2" fill="none"/><circle cx="46" cy="93" r="5" fill="#c9d3e6" stroke="#6b7a99" stroke-width="2"/><ellipse cx="44" cy="104" rx="10" ry="5" fill="#5a3a1e"/><ellipse cx="80" cy="104" rx="10" ry="5" fill="#5a3a1e"/></svg>`;
 const HC=['#3b6fe0','#ef4b4b','#2fbf6a','#ff9f1c'];
-const player=(s,g,c,num,joy)=>{g=g||'boy';c=c||HC[0];const sk='#f2c9a0',hr='#5a3a1e';return`<svg width="${s}" height="${Math.round(s*7/6)}" viewBox="0 0 120 140" aria-hidden="true"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.2)"/><rect x="44" y="104" width="12" height="20" fill="#fff"/><rect x="64" y="104" width="12" height="20" fill="#fff"/><rect x="44" y="104" width="12" height="5" fill="${c}"/><rect x="64" y="104" width="12" height="5" fill="${c}"/><path d="M40 124h18v8H38zM62 124h18l2 8H62z" fill="#111"/><path d="M36 92h48l-2 16H38z" fill="#fff"/><path d="M34 76q26-12 52 0l-2 20H36z" fill="${c}"/><text x="60" y="94" text-anchor="middle" font-family="Nunito,Roboto,sans-serif" font-weight="900" font-size="16" fill="#fff">${num||10}</text><path d="M38 80L${joy?'20 54':'26 100'}" stroke="${sk}" stroke-width="9" stroke-linecap="round"/><path d="M82 80L${joy?'100 54':'94 100'}" stroke="${sk}" stroke-width="9" stroke-linecap="round"/>${g==='girl'?`<path d="M80 44c14 4 16 20 10 30" stroke="${hr}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="84" cy="44" r="5" fill="${c}"/>`:''}<circle cx="60" cy="52" r="24" fill="${sk}"/><path d="M35 50c0-24 50-24 50 0-8-8-18-10-26-6-8-4-18-2-24 6z" fill="${hr}"/><circle cx="51" cy="54" r="3.2" fill="#2b1b10"/><circle cx="69" cy="54" r="3.2" fill="#2b1b10"/>${g==='girl'?'<path d="M46 50l-3-3M74 50l3-3" stroke="#2b1b10" stroke-width="2" stroke-linecap="round"/>':''}<path d="${joy?'M50 62q10 11 20 0z':'M52 63q8 7 16 0'}" stroke="#2b1b10" stroke-width="3" fill="${joy?'#c0392b':'none'}" stroke-linecap="round"/><ellipse cx="45" cy="61" rx="4.5" ry="2.8" fill="#f4a3a3" opacity=".8"/><ellipse cx="75" cy="61" rx="4.5" ry="2.8" fill="#f4a3a3" opacity=".8"/></svg>`};
-const me=(s,joy)=>player(s,S.hero&&S.hero.g,S.hero&&S.hero.c,10,joy);
+const player=(s,g,c,num,joy)=>kidImg(g||'boy',joy?'cheer0':'idle',c||HC[0],s);
+const me=(s,joy,pose)=>kidImg(S.hero?S.hero.g:'boy',pose||(joy?'cheer0':'idle'),S.hero?S.hero.c:HC[0],s);
 
 /* ---------- данные ---------- */
-const TEAMS=[['Тигры','#f28c28'],['Ракеты','#3b6fe0'],['Акулы','#1aa3a3'],['Орлы','#8a5a3b'],['Волки','#6b7280'],['Драконы','#d2452f'],['Пантеры','#7b2cbf'],['Медведи','#5a3a1e'],['Кометы','#c9a000'],['Дельфины','#0ea5e9'],['Соколы','#475569'],['Бизоны','#9a3412']];
-const MYNAMES=['Молнии','Звёзды','Ракеты','Тигры','Соколы','Драконы'];
+const TEAMS=[['Медведи','#8a5a3b','bear'],['Бизоны','#9a3412','buffalo'],['Крокодилы','#16a34a','crocodile'],['Слоны','#64748b','elephant'],['Жирафы','#d4a000','giraffe'],['Гориллы','#374151','gorilla'],['Бегемоты','#3b82f6','hippo'],['Мустанги','#b45309','horse'],['Лоси','#7c5a3a','moose'],['Попугаи','#ef4444','parrot'],['Носороги','#6b7280','rhino'],['Кобры','#15803d','snake'],['Зебры','#1f2937','zebra'],['Моржи','#92400e','walrus'],['Киты','#1e40af','whale'],['Обезьяны','#c2410c','monkey']];
+const MYTEAMS=[['Совы','owl'],['Панды','panda'],['Пингвины','penguin'],['Слоны','elephant'],['Медведи','bear'],['Жирафы','giraffe']];
+const CHARS=['boy','girl','boy2','girl2'];
+const charOf=t=>t.ch||CHARS[[...t.n].reduce((a,c)=>a+c.charCodeAt(0),0)%4];
 const LV=[
  {k:'trainA',s:'Т1',n:'Тренировка: удары',h:'Привет! Я тренер Тоша. Реши задачку правильно — и твой игрок забьёт гол!'},
  {k:'trainD',s:'Т2',n:'Тренировка: вратарь',h:'Теперь ты вратарь! Ответь правильно с первого раза — и поймаешь мяч.'},
@@ -253,15 +258,17 @@ const PRAISE=['Молодец!','Правильно!','Супер!','Отлич�
 const fresh=()=>({age:1,ageSet:false,hero:null,team:null,level:0,stars:[],cups:0,season:1,group:null,po:{},opt:{voice:1,music:1,sfx:1},diploma:false});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.opt)S=fresh();
+if(S.team&&!S.team.a){S.team=null;S.group=null;S.po={}}
+if(S.hero&&!['boy','girl','boy2','girl2'].includes(S.hero.g))S.hero.g='boy';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const blank=t=>({n:t.n,c:t.c,me:t.me||0,p:0,w:0,d:0,l:0,gf:0,ga:0});
-function newGroup(){const r=shuffle(TEAMS.slice()).slice(0,3).map(([n,c])=>blank({n,c}));S.group={teams:[blank({n:S.team.n,c:S.team.c,me:1}),...r]};S.po={};save()}
+const blank=t=>({n:t.n,c:t.c,a:t.a,ch:t.ch,me:t.me||0,p:0,w:0,d:0,l:0,gf:0,ga:0});
+function newGroup(){const r=shuffle(TEAMS.filter(([n])=>n!==S.team.n)).slice(0,3).map(([n,c,a])=>blank({n,c,a}));S.group={teams:[blank({n:S.team.n,c:S.team.c,a:S.team.a,ch:S.hero.g,me:1}),...r]};S.po={};save()}
 const pts=t=>t.w*3+t.d;
 const order=()=>S.group.teams.map((t,i)=>({...t,i})).sort((a,b)=>pts(b)-pts(a)||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||b.me-a.me);
 function apply(a,b,x,y){const A=S.group.teams[a],B=S.group.teams[b];A.p++;B.p++;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;if(x>y){A.w++;B.l++}else if(x<y){B.w++;A.l++}else{A.d++;B.d++}}
 function opponent(){const L=LV[S.level];if(L.k==='g'){const p=GR[L.r].find(p=>p.includes(0));return S.group.teams[p[0]?p[0]:p[1]]}
- if(L.k==='po'){if(!S.po[S.level]){const used=S.group.teams.map(t=>t.n).concat(Object.values(S.po).map(t=>t.n));const f=shuffle(TEAMS.filter(([n])=>!used.includes(n)))[0]||TEAMS[0];S.po[S.level]={n:f[0],c:f[1]};save()}return S.po[S.level]}
- return{n:'Тренер Тоша',c:'#8a5a3b'}}
+ if(L.k==='po'){if(!S.po[S.level]){const used=S.group.teams.map(t=>t.n).concat(Object.values(S.po).map(t=>t.n));const f=shuffle(TEAMS.filter(([n])=>!used.includes(n)&&n!==S.team.n))[0]||TEAMS[0];S.po[S.level]={n:f[0],c:f[1],a:f[2]};save()}return S.po[S.level]}
+ return{n:'Тренер Тоша',c:'#f97316',ch:'boy2'}}
 
 /* ---------- звук и голос ---------- */
 let ac=null;
@@ -330,11 +337,11 @@ $('tMusic').onclick=()=>{S.opt.music^=1;save();renderMenu();music(!!S.opt.music)
 $('tSfx').onclick=()=>{S.opt.sfx^=1;save();renderMenu();sfx('tap')};
 $('toParents').onclick=gate;
 function ageDlg(){dlg(`<h2>Сколько лет игроку?</h2><div class="ages">${[1,2,3].map(a=>`<button class="age" data-age="${a}" type="button"><b>${AGES[a].n}</b><small>${AGES[a].d}</small></button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:15px">Сложность можно поменять в разделе «Для родителей»</p>`);speak('Сколько тебе лет?')}
-let HD={g:'boy',c:HC[0],n:MYNAMES[0]};
-function heroDlg(keep){if(!keep&&S.hero)HD={...S.hero,n:S.team?S.team.n:MYNAMES[0]};
- dlg(`<h2>Твой игрок и команда</h2><div class="heroes">${['boy','girl'].map(g=>`<button class="age ${HD.g===g?'on':''}" data-hg="${g}" type="button">${player(84,g,HD.c,10)}<b style="font-size:19px">${g==='boy'?'Мальчик':'Девочка'}</b></button>`).join('')}</div>
+let HD={g:'boy',c:HC[0],n:MYTEAMS[0][0],a:MYTEAMS[0][1]};
+function heroDlg(keep){if(!keep&&S.hero)HD={...S.hero,n:S.team?S.team.n:MYTEAMS[0][0],a:S.team?S.team.a:MYTEAMS[0][1]};
+ dlg(`<h2>Твой игрок и команда</h2><div class="heroes">${CHARS.map(g=>`<button class="age ${HD.g===g?'on':''}" data-hg="${g}" type="button" aria-label="игрок">${player(64,g,HD.c,10)}</button>`).join('')}</div>
  <div class="hcs">${HC.map(c=>`<button class="hc ${HD.c===c?'on':''}" data-hc="${c}" style="background:${c}" type="button" aria-label="цвет формы"></button>`).join('')}</div>
- <div class="teams">${MYNAMES.map(n=>`<button class="${HD.n===n?'on':''}" data-tn="${n}" type="button">${crest({n,c:HD.c},34)}${n}</button>`).join('')}</div>
+ <div class="teams">${MYTEAMS.map(([n,a])=>`<button class="${HD.n===n?'on':''}" data-tn="${n}" data-ta="${a}" type="button">${crest({n,c:HD.c,a},44)}${n}</button>`).join('')}</div>
  <div><button class="btn g" data-herook type="button">Готово</button></div>`);
  if(!keep)speak('Выбери игрока, цвет формы и название команды')}
 
@@ -344,8 +351,8 @@ card.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-age]')){S.age=+b.dataset.age;S.ageSet=true;save();closeOv();if(cur==='parents')return renderParents();if(!S.hero||!S.team)return heroDlg();return go('cup')}
  if(b=t.closest('[data-hg]')){HD.g=b.dataset.hg;sfx('tap');return heroDlg(1)}
  if(b=t.closest('[data-hc]')){HD.c=b.dataset.hc;sfx('tap');return heroDlg(1)}
- if(b=t.closest('[data-tn]')){HD.n=b.dataset.tn;sfx('tap');return heroDlg(1)}
- if(t.closest('[data-herook]')){const had=!!S.team;S.hero={g:HD.g,c:HD.c};S.team={n:HD.n,c:HD.c};if(S.group){const m=S.group.teams.find(x=>x.me);m.n=HD.n;m.c=HD.c}save();sfx('ok');closeOv();if(cur==='parents')return renderParents();return go(cur==='menu'?'cup':cur)}
+ if(b=t.closest('[data-tn]')){HD.n=b.dataset.tn;HD.a=b.dataset.ta;sfx('tap');return heroDlg(1)}
+ if(t.closest('[data-herook]')){const had=!!S.team;S.hero={g:HD.g,c:HD.c};S.team={n:HD.n,c:HD.c,a:HD.a};if(S.group){const m=S.group.teams.find(x=>x.me);m.n=HD.n;m.c=HD.c;m.a=HD.a;m.ch=HD.g;const clash=S.group.teams.find(x=>!x.me&&x.n===HD.n);if(clash)newGroup()}save();sfx('ok');closeOv();if(cur==='parents')return renderParents();return go(cur==='menu'?'cup':cur)}
  if(t.closest('[data-go]')){sfx('tap');const f=D&&D.after;closeOv();if(f)f();return}
  if(b=t.closest('[data-pd]'))return gateKey(+b.dataset.pd);
  if(t.closest('[data-reset]')){S=fresh();save();closeOv();toast('Прогресс сброшен');renderParents()}});
@@ -378,20 +385,20 @@ function preMatch(){const L=LV[S.level],o=opponent(),tr=L.k!=='g'&&L.k!=='po';
 /* ---------- матч ---------- */
 let M=null;
 $('stripes').innerHTML=[...Array(10)].map((_,i)=>`<rect x="${i*60}" y="0" width="60" height="300" fill="${i%2?'#27914a':'#2fa34f'}"/>`).join('');
-const keeper=(x,c)=>`<g transform="translate(${x},150)"><rect x="-11" y="-6" width="22" height="26" rx="6" fill="${c}"/><circle cy="-16" r="11" fill="#f2c9a0"/><rect x="-18" y="-4" width="8" height="8" rx="3" fill="#fff"/><rect x="10" y="-4" width="8" height="8" rx="3" fill="#fff"/></g>`;
+const fig=(id,who,pose,x,flip)=>{const e=$(id),c=who==='me'?(S.hero?S.hero.g:'boy'):charOf(M.o),col=who==='me'?S.team.c:M.o.c;e.setAttribute('href',kidSrc(c,pose,col));e.setAttribute('x',flip?-x-50:x-50);e.setAttribute('y',72);e.setAttribute('transform',flip?'scale(-1,1)':'')};
+const setPlayers=(lp,rp)=>{/* lp: слева (моя половина), rp: справа */const L=M.atk?['me',lp,250,0]:['me',lp,40,0],Rr=M.atk?['op',rp,560,1]:['op',rp,350,1];fig('pL',L[0],L[1],L[2],L[3]);fig('pR',Rr[0],Rr[1],Rr[2],Rr[3])};
 const ballTo=(x,y)=>{$('ball').style.transform=`translate(${x}px,${y}px)`;const s=$('shadow');s.setAttribute('cx',x);s.setAttribute('cy',y+14)};
 function flash(t){const f=$('flash');f.textContent=t;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1100)}
 function startMatch(){const L=LV[S.level],o=opponent();
  M={L,o,tr:L.k==='trainA'||L.k==='trainD',me:0,op:0,i:0,n:L.k==='trainA'||L.k==='trainD'?5:8,ok:0,tot:0,pen:null};
- $('kL').innerHTML=keeper(36,S.team.c);$('kR').innerHTML=keeper(564,M.tr?'#8a5a3b':o.c);
- go('match');sfx('whistle');board();moment()}
+  go('match');sfx('whistle');board();moment()}
 function board(){const o=M.o,mm=M.pen?'Пенальти':M.tr?'Тренировка':`${Math.min(90,Math.round(M.i/M.n*90))}′`;
  $('board').innerHTML=`<button class="ib" id="mBack" type="button" aria-label="Выйти">${ico('back',28)}</button><div class="tm">${crest(S.team,30)}<span>${S.team.n}</span></div><div class="sc">${M.me}:${M.op}${M.pen?`<small>пен. ${M.pen.me}:${M.pen.op}</small>`:`<small>${mm}</small>`}</div><div class="tm r"><span>${M.tr?'Тренер':o.n}</span>${M.tr?ico('whistle',30):crest(o,30)}</div>`;
  $('mBack').onclick=()=>{sfx('tap');dlg('<h2>Выйти из матча?</h2><p style="margin:0">Матч начнётся заново.</p><div><button class="btn" data-go type="button">Выйти</button></div>',0,()=>{M=null;go('cup')})}}
 function moment(){
  let atk;if(M.pen){atk=true}else if(M.L.k==='trainA')atk=true;else if(M.L.k==='trainD')atk=false;else atk=M.i%2===0;
  M.atk=atk;M.t=task();M.miss=0;M.lock=false;
- ballTo(atk?340:260,150);
+ ballTo(atk?310:290,186);setPlayers(atk?'idle':'wide',atk?'wide':'idle');
  const tg=$('tag');tg.className='tag '+(M.pen?'p':atk?'a':'d');tg.textContent=M.pen?'Пенальти: бей!':atk?'Атака! Реши и бей':'Защита! Реши и лови';
  $('cnt').textContent=M.pen?`Удар ${M.pen.k+1}`:`Момент ${M.i+1} из ${M.n}`;
  const t=M.t;
@@ -404,13 +411,13 @@ $('qcard').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||
  sfx('kick');resolve(first,b)});
 function resolve(first,b){
  if(M.pen){const P=M.pen;
-   if(first){P.me++;ballTo(592,R(125,175));setTimeout(()=>{sfx('goal');flash('ГОЛ!');confetti(b)},500)}else{ballTo(556,150);setTimeout(()=>{sfx('save');flash('Мимо')},500)}
-   const opg=Math.random()<.55;setTimeout(()=>{ballTo(opg?8:44,opg?R(125,175):150);setTimeout(()=>{if(opg){P.op++;flash('Соперник забил')}else{sfx('save');flash('Сейв!')}board()},500)},1500);
-   P.k++;setTimeout(()=>{board();const done=(P.k>=5&&P.me!==P.op)||P.k>=10;if(done)return end();moment()},3100);return}
- if(M.atk){if(first){M.me++;ballTo(592,R(125,175));setTimeout(()=>{sfx('goal');flash('ГОЛ!');confetti(b);speak(pick(['Гол!','Го-о-ол!','Отличный удар!']))},500)}
-   else{ballTo(560,R(0,1)?60:240);setTimeout(()=>{flash('Мимо!');speak('Почти! Удар мимо.')},500)}}
- else{if(first){ballTo(48,150);setTimeout(()=>{sfx('save');flash('Сейв!');speak(pick(['Поймал!','Отличный сейв!','Вратарь молодец!']))},500)}
-   else{if(!M.tr)M.op++;ballTo(8,R(125,175));setTimeout(()=>{flash(M.tr?'Пропустил':'Гол соперника');speak('Пропустили. Ничего, отыграемся!')},500)}}
+   setPlayers('kick','wide');if(first){P.me++;ballTo(592,R(130,190));setTimeout(()=>{sfx('goal');flash('ГОЛ!');confetti(b);setPlayers('cheer0','fall')},500)}else{ballTo(556,150);setTimeout(()=>{sfx('save');flash('Мимо');setPlayers('fall','slide')},500)}
+   const opg=Math.random()<.55;setTimeout(()=>{M.atk=false;setPlayers('wide','kick');ballTo(opg?8:60,opg?R(130,190):170);setTimeout(()=>setPlayers(opg?'fall':'cheer1',opg?'cheer0':'fall'),450);setTimeout(()=>{if(opg){P.op++;flash('Соперник забил')}else{sfx('save');flash('Сейв!')}board()},500)},1500);
+   P.k++;setTimeout(()=>{M.atk=true;board();const done=(P.k>=5&&P.me!==P.op)||P.k>=10;if(done)return end();moment()},3100);return}
+ if(M.atk){setPlayers('kick','wide');if(first){M.me++;ballTo(592,R(130,190));setTimeout(()=>{sfx('goal');flash('ГОЛ!');confetti(b);setPlayers('cheer0','fall');speak(pick(['Гол!','Го-о-ол!','Отличный удар!']))},500)}
+   else{ballTo(560,R(0,1)?60:250);setTimeout(()=>{setPlayers('fall','slide');flash('Мимо!');speak('Почти! Удар мимо.')},500)}}
+ else{setPlayers('wide','kick');if(first){ballTo(60,170);setTimeout(()=>{sfx('save');flash('Сейв!');setPlayers('cheer1','fall');speak(pick(['Поймал!','Отличный сейв!','Вратарь молодец!']))},500)}
+   else{if(!M.tr)M.op++;ballTo(8,R(130,190));setTimeout(()=>{flash(M.tr?'Пропустил':'Гол соперника');setPlayers('fall','cheer0');speak('Пропустили. Ничего, отыграемся!')},500)}}
  M.i++;setTimeout(()=>{board();if(M.i>=M.n){if(M.L.k==='po'&&M.me===M.op){M.pen={k:0,me:0,op:0};sfx('whistle');toast('Ничья! Серия пенальти');board();return setTimeout(moment,900)}return end()}moment()},2000)}
 function end(){sfx('whistle');const L=M.L,acc=M.tot?M.ok/M.tot:1,st=acc>=.85?3:acc>=.6?2:1;
  let win=true,head,text='';
@@ -427,7 +434,7 @@ function end(){sfx('whistle');const L=M.L,acc=M.tot?M.ok/M.tot:1,st=acc>=.85?3:a
  else if(win){S.level++;next=()=>go('cup')}
  else next=()=>go('cup');
  save();
- dlg(`<div class="mas">${me(100,win)}<div class="bub">${head}${text?'<br><small style="font-weight:700">'+text+'</small>':''}</div></div>${M.tr?'':`<div class="vs"><div class="t">${crest(S.team,52)}${S.team.n}</div><div class="x" style="font-size:44px;color:var(--ink)">${M.me}:${M.op}</div><div class="t">${crest(M.o,52)}${M.o.n}</div></div>${M.pen?`<div>Пенальти ${M.pen.me}:${M.pen.op}</div>`:''}`}${win?`<div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div>`:''}<div><button class="btn g" data-go type="button">Дальше</button></div>`,1,next);
+ dlg(`<div class="mas">${me(100,win,win?'cheer0':'fall')}<div class="bub">${head}${text?'<br><small style="font-weight:700">'+text+'</small>':''}</div></div>${M.tr?'':`<div class="vs"><div class="t">${crest(S.team,52)}${S.team.n}</div><div class="x" style="font-size:44px;color:var(--ink)">${M.me}:${M.op}</div><div class="t">${crest(M.o,52)}${M.o.n}</div></div>${M.pen?`<div>Пенальти ${M.pen.me}:${M.pen.op}</div>`:''}`}${win?`<div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div>`:''}<div><button class="btn g" data-go type="button">Дальше</button></div>`,1,next);
  speak(head);if(win&&!M.tr&&M.me>M.op)confetti($('board'));M=null}
 function newSeason(){S.season++;S.level=2;newGroup();save()}
 
@@ -441,7 +448,7 @@ function renderParents(){$('parBack').innerHTML=ico('back',30);
  <div><h3>Игрок и команда</h3><div class="sw"><span style="display:flex;align-items:center;gap:10px">${S.hero?me(44):''}${S.team?S.team.n:'не выбрана'}</span><button class="sbtn" data-chhero type="button">Сменить</button></div></div>
  <div><h3>Звук</h3>${sw('voice','Озвучка заданий')}${sw('music','Музыка')}${sw('sfx','Звуки')}</div>
  <div><h3>Прогресс</h3><p>Сезон ${S.season}, этап: ${LV[S.level].n}. Кубков: ${S.cups}.</p><button class="danger" data-askreset type="button">Сбросить прогресс</button></div>
- <div><h3>О игре</h3><p>Звёздный кубок учит счёту, сравнению чисел, сложению, вычитанию и умножению. Каждый момент матча — задачка: верный ответ с первого раза в атаке — гол, в защите — сейв. Ошибки не наказываются: ребёнок пробует снова, а после двух ошибок игра подсказывает.</p><p>Без рекламы и покупок. Игра не собирает данных: прогресс хранится только на этом устройстве.</p></div>`}
+ <div><h3>О игре</h3><p>Звёздный кубок учит счёту, сравнению чисел, сложению, вычитанию и умножению. Каждый момент матча — задачка: верный ответ с первого раза в атаке — гол, в защите — сейв. Ошибки не наказываются: ребёнок пробует снова, а после двух ошибок игра подсказывает.</p><p>Без рекламы и покупок. Игра не собирает данных: прогресс хранится только на этом устройстве.</p><p style="color:var(--mute)">Графика персонажей и животных: Kenney (kenney.nl), лицензия CC0.</p></div>`}
 $('parIn').addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-setage]')){S.age=+b.dataset.setage;S.ageSet=true;save();renderParents();sfx('tap')}
  if(b=t.closest('[data-opt]')){S.opt[b.dataset.opt]^=1;save();renderParents();if(b.dataset.opt==='music')music(!!S.opt.music);sfx('tap')}
@@ -453,7 +460,7 @@ window.onAndroidBack=()=>{if(D){if(D.keep)return true;closeOv();return true}if(c
 window.appPause=()=>music(false);window.appResume=()=>music(true);
 document.addEventListener('visibilitychange',()=>music(!document.hidden));
 window.__game={get S(){return S},get M(){return M},get D(){return D},go};
-go('menu');
+loadKids().then(()=>go('menu'));
 }
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

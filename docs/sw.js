@@ -1,6 +1,6 @@
 // Офлайн-режим: игра сохраняется на устройстве после первого открытия
-const CACHE = 'schitayka-site-v1';
-const FILES = ['./', './index.html', './football.html', './farm.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'schitayka-site-v2';
+const FILES = ['./', './index.html', './football.html', './farm.html', './sprites.js', './kids.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
