@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Подпись: из keystore.properties (локально) или из переменных окружения (GitHub Actions)
+def ksProps = new Properties()
+def ksPropsFile = rootProject.file('keystore.properties')
+if (ksPropsFile.exists()) { ksPropsFile.withInputStream { ksProps.load(it) } }
+def ksPath = System.getenv('SIGNING_STORE_FILE') ?: ksProps.getProperty('storeFile')
+def hasSigning = ksPath != null && file(ksPath).exists()
+
+android {
+    namespace 'uz.schitayka.ferma'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'uz.schitayka.ferma'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (hasSigning) {
+                storeFile file(ksPath)
+                storePassword System.getenv('SIGNING_STORE_PASSWORD') ?: ksProps.getProperty('storePassword')
+                keyAlias System.getenv('SIGNING_KEY_ALIAS') ?: ksProps.getProperty('keyAlias')
+                keyPassword System.getenv('SIGNING_KEY_PASSWORD') ?: ksProps.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasSigning) { signingConfig signingConfigs.release }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
