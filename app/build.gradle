@@ -14,7 +14,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'uz.schitayka.ferma'
+        applicationId 'uz.schitayka.game'
         minSdk 26
         targetSdk 36
         versionCode 1
