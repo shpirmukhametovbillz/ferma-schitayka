@@ -1,8 +1,8 @@
-# Ферма Считайка — Android-проект
+# Считайка — Android-проект
 
-Обучающая игра по математике для детей 4–9 лет. Игра сделана на HTML и лежит в `app/src/main/assets/www/index.html`. Android-обёртка (`MainActivity.java`) показывает её во весь экран, озвучивает задания системным голосом Android и обрабатывает кнопку «Назад». Интернет, реклама и сбор данных не используются.
+Обучающие игры по математике для детей 4–9 лет: футбольный турнир «Звёздный кубок» и «Весёлая ферма». Игры сделаны на HTML и лежат в `app/src/main/assets/www/` (стартовая страница `index.html`, игры `football.html` и `farm.html`, графика `sprites.js` — Kenney, CC0). Android-обёртка (`MainActivity.java`) показывает её во весь экран, озвучивает задания системным голосом Android и обрабатывает кнопку «Назад». Интернет, реклама и сбор данных не используются.
 
-- Пакет: `uz.schitayka.ferma` (можно поменять в `app/build.gradle`, **до** первой загрузки в Google Play)
+- Пакет (applicationId): `uz.schitayka.game` (можно поменять в `app/build.gradle`, **до** первой загрузки в Google Play)
 - minSdk 26 (Android 8), targetSdk 36 (Android 16) — соответствует требованию Google Play с 31.08.2026
 - Версия: `versionCode 1`, `versionName 1.0`. Для каждого обновления увеличивайте `versionCode`.
 
